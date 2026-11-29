@@ -257,6 +257,21 @@ end
 function Design:ApplyBackdrop(frame, template, bgColor, borderColor)
     template = template or "Dark"
     local backdrop = self.Backdrops[template] or self.Backdrops.Dark
+    -- Backdrop edges are UI units. Keep section-card borders at two physical
+    -- pixels on fractional UI scales without thickening other control tables.
+    if type(frame.GetEffectiveScale) == "function" then
+        local scale = frame:GetEffectiveScale()
+        if type(scale) == "number" and scale > 0 then
+            local edgeSize = 2 / scale
+            if edgeSize > backdrop.edgeSize then
+                backdrop = {
+                    bgFile = backdrop.bgFile, edgeFile = backdrop.edgeFile,
+                    tile = backdrop.tile, tileSize = backdrop.tileSize, edgeSize = edgeSize,
+                    insets = backdrop.insets,
+                }
+            end
+        end
+    end
     frame:SetBackdrop(backdrop)
     if bgColor then
         frame:SetBackdropColor(BLU.Color("fill", unpack(bgColor)))
