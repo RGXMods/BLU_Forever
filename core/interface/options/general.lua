@@ -280,74 +280,12 @@ function BLU.CreateGeneralPanel(panel)
             info.value = channel
             info.checked = (profile.soundChannel == channel)
             info.func = function() SetSelectedChannel(channel) end
-            UIDropDownMenu_AddButton(info)
+            UIDropDownMenu_AddButton(info, level)
         end
+        Drops:ForceWidth(level, channelButton:GetWidth(), 24, { skin = BLU.Modules.design.ListSkin })
     end)
 
     SetSelectedChannel(profile.soundChannel or "Master")
-
-    StaticPopupDialogs["BLU_ADD_CUSTOM_SOUND"] = {
-        text = "Add a custom sound file for BLU.\nPut your files in Interface\\AddOns\\BLU_Sounds\\ and restart the game once, then type the file name.\nNamed custom01 to custom99, they appear on their own.",
-        subText = "Enter a short file name like myfile or myfile.ogg. You can also paste a full path like Interface\\AddOns\\myfile.ogg. BLU will try common AddOns folders automatically.",
-        button1 = ADD,
-        button2 = CANCEL,
-        hasEditBox = true,
-        maxLetters = 255,
-        editBoxWidth = 320,
-        OnShow = function(self)
-            if self.editBox then
-                self._bluCustomSoundText = ""
-                self.editBox:SetText("")
-                self.editBox:SetAutoFocus(false)
-                self.editBox:SetFocus()
-            end
-        end,
-        OnHide = function(self)
-            self._bluCustomSoundText = nil
-        end,
-        EditBoxOnTextChanged = function(self)
-            local parent = self:GetParent()
-            if parent then
-                parent._bluCustomSoundText = self:GetText() or ""
-            end
-        end,
-        EditBoxOnEnterPressed = function(self)
-            local parent = self:GetParent()
-            if parent and parent.button1 then
-                parent._bluCustomSoundText = self:GetText() or ""
-                parent.button1:Click()
-            end
-        end,
-        OnAccept = function(self)
-            local soundInput = self._bluCustomSoundText or (self.editBox and self.editBox:GetText()) or ""
-            soundInput = soundInput:gsub("^%s+", ""):gsub("%s+$", "")
-            BLU:PrintDebug("[Options/General] Add Custom Sound popup accepted with input '" .. tostring(soundInput) .. "'")
-
-            if soundInput == "" then
-                BLU:Print("|cff00ccffBLU:|r Enter a file name like myfile or myfile.ogg.")
-                return
-            end
-
-            if BLU.Modules and BLU.Modules["usersounds"] and BLU.Modules["usersounds"].AddCustomSound then
-                local ok, result, resolvedPath = BLU.Modules["usersounds"]:AddCustomSound(soundInput)
-                if ok then
-                    if resolvedPath and soundInput:find("[/\\]") then
-                        BLU:Print("|cff00ccffBLU:|r Added custom sound: " .. tostring(result) .. " (" .. tostring(resolvedPath) .. ")")
-                    else
-                        BLU:Print("|cff00ccffBLU:|r Added custom sound: " .. tostring(result))
-                    end
-                else
-                    BLU:Print("|cff00ccffBLU:|r Failed to add custom sound: " .. tostring(result))
-                end
-            else
-                BLU:Print("|cff00ccffBLU:|r User custom sounds are not available yet.")
-            end
-        end,
-        timeout = 0,
-        whileDead = true,
-        hideOnEscape = true,
-        preferredIndex = 3,
-    }
 
     content:SetHeight(480)
 end

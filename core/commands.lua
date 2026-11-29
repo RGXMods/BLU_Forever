@@ -179,6 +179,9 @@ SlashCmdList["BLUF"] = function(msg)
         end
     elseif command == "refresh" or command == "rescan" then
         BLU:PrintDebug("[Commands] Refreshing external sounds")
+        if BLU.RefreshExternalSounds then
+            BLU:RefreshExternalSounds()
+        end
         if BLU.RefreshUserSounds then
             BLU:RefreshUserSounds()
             BLU:Print("|cff00ccffBLU:|r Rescanning user custom sounds...")
