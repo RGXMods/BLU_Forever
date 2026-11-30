@@ -52,8 +52,8 @@ override = false
 listener()
 check(held[1] == 0.02 and Design.ListSkin.surface ~= nil and rebuilt == 2, "override off again: BLU's own look, rebuilt")
 
--- Section cards keep two physical border pixels at fractional scales, without
--- mutating the shared backdrop table or thickening borders at larger scales.
+-- Card edges use exactly one physical pixel at every layout scale, without
+-- mutating shared tables.
 do
   local scale = 0.71
   local applied
@@ -64,11 +64,19 @@ do
     SetBackdropBorderColor = function() end,
   }
   Design:ApplyBackdrop(frame, "Panel")
-  check(applied.edgeSize == 2 / 0.71, "fractional scale: card edge is two physical pixels in UI units")
+  check(applied.edgeSize == 1 / 0.71, "fractional scale: card edge is exactly one physical pixel")
   check(Design.Backdrops.Panel.edgeSize == 1, "scale-aware backdrop does not mutate the shared Panel table")
   scale = 2
   Design:ApplyBackdrop(frame, "Panel")
-  check(applied.edgeSize == 1, "large scale: card border is not thickened beyond its declared width")
+  check(applied.edgeSize == 1 / 2, "large scale: edge remains one physical pixel")
+  local received
+  _G.RGXDesign.SetPixelBackdrop = function(_, owner, spec)
+    check(owner == frame, "the framework receives the actual card")
+    received = spec
+  end
+  Design:ApplyBackdrop(frame, "Panel")
+  check(received == Design.Backdrops.Panel, "the framework owns the pixel geometry when available")
+  _G.RGXDesign.SetPixelBackdrop = nil
 end
 
 -- Tabs take the framework's tab look while the override is on.

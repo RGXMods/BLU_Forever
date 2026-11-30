@@ -240,10 +240,11 @@ function BLU.CreateGeneralPanel(panel)
             step = 1,
             default = 100,
             suffix = "%",
-            width = 200,
+            fullWidthTrack = true,
         })
     end)
     volumeSlider:SetPoint("TOPLEFT", 8, -120)
+    volumeSlider:SetPoint("TOPRIGHT", soundSection.content, "TOPRIGHT", -8, -120)
     volumeSlider:EnableMouse(true)
     volumeSlider:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
