@@ -1,3 +1,65 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 -- BLU looks up a typed custom sound name through the framework's resolver (RGXSound:ResolveFile), handing it
 -- BLU's own folders with the designated BLU_Sounds folder first. With the real framework file reachable
 -- (RGXFW_PATH or a sibling checkout), the player's own spellings are checked end to end.
@@ -35,6 +97,9 @@ _G.RGXSound = { ResolveFile = function() return nil, { FOLDER .. "nope.ogg" } en
 local ok, err = US:AddCustomSound("nope")
 check(ok == false and err:find("BLU_Sounds", 1, true), "a miss still explains the folder")
 check(US.lastSearchedPaths and US.lastSearchedPaths[1] == FOLDER .. "nope.ogg", "the framework's tried list is kept")
+local missingPath = FOLDER .. "absent.wav"
+local missingOK = US:AddCustomSound(missingPath)
+check(missingOK == false and not BLU.db.userCustomSounds, "a typed full path alone must not create a saved sound")
 
 -- 3. Without the framework resolver, a name typed with its extension is found even when a muted probe says no.
 _G.RGXSound = nil

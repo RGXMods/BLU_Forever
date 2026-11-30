@@ -426,7 +426,7 @@ ResolveCustomSoundPath = function(soundInput)
 
         if explicitExtension then
             BLU:PrintDebug("[UserSounds] Falling back to explicit custom sound path '" .. tostring(normalizedInput) .. "'")
-            return normalizedInput
+            return normalizedInput, nil, false
         end
     end
 
@@ -519,7 +519,7 @@ ResolveCustomSoundPath = function(soundInput)
                 return withExtension, {withExtension}
             end
         end
-        return normalizedInput, {normalizedInput}
+        return normalizedInput, {normalizedInput}, false
     end
 
     -- A bare name that is not in any documented folder is NOT guessed at: report where we looked.
@@ -649,9 +649,11 @@ function UserSounds:AddCustomSound(soundPath, displayName)
         return false, "Database not ready"
     end
 
-    local resolvedPath, candidateFiles = ResolveCustomSoundPath(soundPath)
-    if not resolvedPath then
-        return false, "Could not find '" .. tostring(soundPath) .. "'. Put the .ogg, .mp3 or .wav in Interface\\AddOns\\BLU_Sounds\\ (create that folder next to BLU: it survives BLU updates) or in " .. ADDON_USER_FOLDER .. " (the shipped folder). The legacy Interface\\AddOns\\" .. addonName .. "\\user\\sounds\\ folder also works. Then fully restart the game, a /reload is not enough for new files, or give the full path starting with Interface\\AddOns\\."
+    local resolvedPath, candidateFiles, verified = ResolveCustomSoundPath(soundPath)
+    if not resolvedPath or (verified == false and not TryPlayableCandidate(resolvedPath)) then
+        return false, "WoW could not play that file. Check the filename or full Interface\\AddOns path. "
+            .. "The BLU_Sounds folder next to BLU survives updates; " .. ADDON_USER_FOLDER
+            .. " and the legacy user\\sounds folder also work. If you just copied the file, restart WoW and try again."
     end
 
     BLU.db.userCustomSounds = BLU.db.userCustomSounds or {}

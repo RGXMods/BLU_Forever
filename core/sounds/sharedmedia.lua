@@ -99,6 +99,7 @@ function SharedMedia:ImportFromRGX()
                 packId = entry.packId,
                 packName = entry.packName,
                 isBridge = true,
+                hasVolumeVariants = false, -- External packs supply the asset, not a BLU variant family.
             }
 
             if BLU.SoundRegistry and type(BLU.SoundRegistry.RegisterSound) == "function" then

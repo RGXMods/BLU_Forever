@@ -132,6 +132,12 @@ end
 -- Optional tooltip: pass tooltipTitle and tooltipBody on the returned button, or call
 -- button:SetTooltip(title, body) after creation.
 function Design:CreateActionButton(parent, text, width, height, tooltipTitle, tooltipBody)
+    if self:IsOverride() then
+        return _G.RGXFramework:GetUI():CreateButton(parent, {
+            text = text, width = width or 120, height = height or 22,
+            tooltip = tooltipTitle, tooltipBody = tooltipBody,
+        })
+    end
     local button = CreateFrame("Button", nil, parent)
     button:SetSize(width or 120, height or 22)
 
@@ -220,13 +226,12 @@ end
 
 -- Helper function to create section headers
 function Design:CreateSectionHeader(parent, text, icon)
+    if self:IsOverride() then
+        return _G.RGXFramework:GetDesign():CreateSectionHeader(parent, text, icon)
+    end
     local header = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     header:SetHeight(32)
-    header:SetBackdrop(Design.Backdrops.Solid)
-    -- Same fill and border as the card and controls around it; the old cyan accent
-    -- border read as a second, mismatched frame inside the card.
-    header:SetBackdropColor(BLU.Color("fill", 0.06, 0.10, 0.16, 0.95))
-    header:SetBackdropBorderColor(BLU.Color("border", 0.14, 0.20, 0.28, 1))
+    self:ApplyBackdrop(header, "Solid", {0.06, 0.10, 0.16, 0.95}, {0.14, 0.20, 0.28, 1})
 
     local leftInset = 10
     if icon then
@@ -257,7 +262,24 @@ end
 function Design:ApplyBackdrop(frame, template, bgColor, borderColor)
     template = template or "Dark"
     local backdrop = self.Backdrops[template] or self.Backdrops.Dark
-    frame:SetBackdrop(backdrop)
+    local shared = _G.RGXDesign
+    if shared and shared.SetPixelBackdrop then
+        shared:SetPixelBackdrop(frame, backdrop)
+    else
+        -- Compatibility for installations without the shared renderer.
+        if backdrop.edgeFile == "Interface\\Buttons\\WHITE8x8" and frame.GetEffectiveScale then
+            local scale = frame:GetEffectiveScale()
+            if type(scale) == "number" and scale > 0 then
+                backdrop = {
+                    bgFile = backdrop.bgFile, edgeFile = backdrop.edgeFile,
+                    tile = backdrop.tile, tileSize = backdrop.tileSize,
+                    edgeSize = 1 / scale,
+                    insets = backdrop.insets,
+                }
+            end
+        end
+        frame:SetBackdrop(backdrop)
+    end
     if bgColor then
         frame:SetBackdropColor(BLU.Color("fill", unpack(bgColor)))
     end
@@ -267,6 +289,21 @@ function Design:ApplyBackdrop(frame, template, bgColor, borderColor)
 end
 
 function Design:CreateCheckbox(parent, label, tooltip)
+    if self:IsOverride() then
+        local frame = _G.RGXFramework:GetUI():CreateCheckbox(parent, label, {
+            onEnter = function(check)
+                if tooltip then
+                    GameTooltip:SetOwner(check, "ANCHOR_RIGHT")
+                    GameTooltip:SetText(label)
+                    GameTooltip:AddLine(tooltip, nil, nil, nil, true)
+                    GameTooltip:Show()
+                end
+            end,
+            onLeave = function() if GameTooltip then GameTooltip:Hide() end end,
+        })
+        frame.check, frame.text = frame.checkbox, frame.label
+        return frame
+    end
     local frame = CreateFrame("Frame", nil, parent)
     frame:SetHeight(24)
     
@@ -362,6 +399,9 @@ function Design:CreateDropdown(parent, label, values)
 end
 
 function Design:CreateSection(parent, title, icon)
+    if self:IsOverride() then
+        return _G.RGXFramework:GetUI():CreateSection(parent, { title = title or "", icon = icon })
+    end
     local section = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     self:ApplyBackdrop(section, "Panel", {0.03, 0.03, 0.03, 0.6}, {0.14, 0.20, 0.28, 1})
     
