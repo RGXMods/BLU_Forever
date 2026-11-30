@@ -1,6 +1,14 @@
-# BLU | Better Level-Up! (Forever)
+# RGX | Better Level-Up! (Forever)
 
-Better Level-Up! (Forever) is the WoW Forever (Classic beta, Interface 16001) build of BLU: replacement sounds for the level-up moments that matter, powered by [RGX-Framework](https://github.com/RGXMods/RGX-Framework). Everything that cannot exist on the Forever client has been removed — this build ships only what the game can fire.
+## Support development
+
+Scan a code to leave a one-time tip, or use [Buy Me a Coffee](https://www.buymeacoffee.com/donniedice) or [GitHub Sponsors](https://github.com/sponsors/donniedice).
+
+| Chime | Cash App | Venmo | PayPal |
+|---|---|---|---|
+| <img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/chime.png" alt="Chime QR code" width="160"> | <img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/cash-app.png" alt="Cash App QR code" width="160"> | <img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/venmo.png" alt="Venmo QR code" width="160"> | <img src="https://raw.githubusercontent.com/RGXMods/RGX-Framework/main/docs/donation/paypal.png" alt="PayPal QR code" width="160"> |
+
+BLU Forever gives combat, progression, and Hardcore moments their own audio cues. Choose what plays, preview it in `/blu`, and leave unwanted events quiet. This edition is built for WoW Forever and requires [RGX-Framework](https://github.com/RGXMods/RGX-Framework).
 
 ## Features
 
@@ -10,12 +18,12 @@ Better Level-Up! (Forever) is the WoW Forever (Classic beta, Interface 16001) bu
   framework's achievement/criteria owner. Their selections, `None`, module
   switches and sound-volume policies use the normal BLU sound registry.
 - **Reputation sounds** — rank-up triggers for faction grinds.
-- **Honor rank sounds** — PvP rank progression triggers on the classic honor system.
-- **Combat triggers** — Bloodlust/Heroism and proc-style combat cues through the RGXCombat integration.
-- **Collections tab** — collectible milestone triggers (mounts, pets, toys, transmog) are reserved for the Forever client's Collections system.
+- **Honor and PvP** — assign sounds to Honor milestones, Honor gains, or a supported PvP victory.
+- **Combat** — use separate cues for entering and leaving combat and for detected Bloodlust or Heroism buffs. Choose an optional combat music track.
+- **Hardcore** — set distinct reactions for your own death, a party member, a raid member, or another player. Group and other-player reactions require the client to expose the relevant combat event.
 - **Minimap button** — left-click opens the options panel; drag to reposition; Ctrl+Right-click hides it (`/blu icon on` restores).
 - **Full options panel** — General, Combat, Honor, Level Up, Legacy, Loot, Quest, Reputation, Profiles, and Sounds tabs with profile support.
-- **Custom sounds** — add your own .ogg files, or choose from the bundled BLU defaults and shared-media packs.
+- **Your sound library** — preview Blizzard cues, bundled game sounds, compatible shared-media packs, or custom `.ogg`, `.mp3`, and `.wav` files.
 
 ## Removed vs Retail BLU
 
@@ -53,7 +61,7 @@ Settings are stored in `BLUForeverDB` with full profile support (Profiles tab).
 
 ## Compatibility
 
-- WoW Forever beta (Interface 16001). Retail BLU remains the Retail/`120100` build; Classic flavors are covered by BLU_Classic.
+- WoW Forever beta (Interface 16001). Choose [Retail BLU](https://www.curseforge.com/wow/addons/betterlevelup) or [BLU Classic](https://www.curseforge.com/wow/addons/blu-classic) on those clients.
 
 ## Support
 
