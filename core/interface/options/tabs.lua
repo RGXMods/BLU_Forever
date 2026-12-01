@@ -66,6 +66,15 @@ local function ComputeTabLayout(containerWidth)
         return layout
     end
     local maxRow = 1
+    local sectionRows = { management = 1, events = 1 }
+    for _, tabInfo in ipairs(BLU.OptionsTabs) do
+        if not tabInfo.hidden then
+            local section = (tonumber(tabInfo.col) or 1) <= 2 and "management" or "events"
+            local row = tonumber(tabInfo.row) or 1
+            sectionRows[section] = math.max(sectionRows[section], row)
+            maxRow = math.max(maxRow, row)
+        end
+    end
     for index, tabInfo in ipairs(BLU.OptionsTabs) do
         if not tabInfo.hidden then
             local col = tonumber(tabInfo.col) or 1
@@ -81,7 +90,11 @@ local function ComputeTabLayout(containerWidth)
                 end
                 width = TAB_BUTTON_WIDTH_WIDE
             end
-            local y = -6 - (row - 1) * (TAB_BUTTON_HEIGHT + TAB_ROW_SPACING)
+            -- Center each whole section on the same vertical axis. When events
+            -- have three rows, the two management rows sit half a row lower.
+            local section = col <= 2 and "management" or "events"
+            local sectionOffset = (maxRow - sectionRows[section]) * (TAB_BUTTON_HEIGHT + TAB_ROW_SPACING) / 2
+            local y = -10 - sectionOffset - (row - 1) * (TAB_BUTTON_HEIGHT + TAB_ROW_SPACING)
             layout.buttons[#layout.buttons + 1] = {
                 index = index,
                 x = x,
@@ -839,6 +852,7 @@ function Tabs:RefreshLayout()
         local button = self.buttons and self.buttons[entry.index]
         if button then
             button.tabX = entry.x
+            button.tabY = entry.y
             button.tabLayoutRow = entry.row
             button.tabWidth = entry.width
             button:UpdatePosition()
@@ -891,7 +905,7 @@ function BLU.CreateTabButton(parent, text, index, row, col, panel, icon)
             xOffset, width = legacyPosition(self)
         end
         local layoutRow = self.tabLayoutRow or self.tabRow or 1
-        local yOffset = -10 - (layoutRow - 1) * (TAB_BUTTON_HEIGHT + TAB_ROW_SPACING)
+        local yOffset = self.tabY or (-10 - (layoutRow - 1) * (TAB_BUTTON_HEIGHT + TAB_ROW_SPACING))
         self:SetWidth(width)
         self:ClearAllPoints()
         self:SetPoint("TOPLEFT", parent, "TOPLEFT", xOffset, yOffset)
@@ -1057,14 +1071,14 @@ function Tabs:Init()
     local function collectiblesPanel(p) CreateComingSoonPanel(p, "Collectibles") end
     local function lootPanel(p)         CreateComingSoonPanel(p, "Loot")         end
     local function preyPanel(p)         CreateComingSoonPanel(p, "Prey")         end
+    local function professionsPanel(p)
+        if BLU.CreateProfessionPanel then BLU.CreateProfessionPanel(p) end
+    end
 
     BLU.OptionsTabs = {
-        -- Operator manual sorting (2026-09-28, rev 4): fixed grid, rows
-        -- subtracted to 2. Column 1: General/Profiles. Column 2:
-        -- Debug (row 1) with Sounds directly below (row 2). Events in
-        -- columns 3-6 with Legacy (the API achievement system) in row 1
-        -- column 6, Loot before Honor in row 2. No box; divider after
-        -- column 2.
+        -- Fixed grid. Two management columns stay at two rows: General/Debug
+        -- and Profiles/Sounds. Events use columns 3-6 and grow into row 3
+        -- when Professions is present. No box; divider after column 2.
         -- Row 1
         {text = "General",     create = BLU.CreateGeneralPanel,  row = 1, col = 1, icon = "Interface\\Icons\\INV_Misc_Gear_08"},
         {text = "Profiles",    create = BLU.CreateProfilesPanel, row = 1, col = 2, icon = "Interface\\Icons\\Ability_Marksmanship"},
@@ -1079,6 +1093,11 @@ function Tabs:Init()
         {text = "Loot",         eventType = "loot",               row = 2, col = 4, feature = "loot",        icon = "Interface\\Icons\\INV_Misc_Coin_02"},
         {text = "Honor",        eventType = "honorrank",          row = 2, col = 5, feature = "honorrank",   icon = "Interface\\Icons\\PVPCurrency-Honor-Horde"},
         {text = "Hardcore",    create = BLU.CreateHardcorePanel, row = 2, col = 6, feature = "hardcore",    icon = "Interface\\Icons\\Spell_Shadow_AnimateDead"},
+        -- Row 3 (events only; the two management columns stay at two rows)
+        {text = "Professions", create = professionsPanel,         row = 3, col = 3, feature = "profession", icon = "Interface\\Icons\\Trade_Blacksmithing"},
+        {text = "Reserved", placeholder = true, greyed = true, row = 3, col = 4, icon = "Interface\\Icons\\INV_Misc_QuestionMark", greyedMessage = "Reserved for a future sound category."},
+        {text = "Reserved", placeholder = true, greyed = true, row = 3, col = 5, icon = "Interface\\Icons\\INV_Misc_QuestionMark", greyedMessage = "Reserved for a future sound category."},
+        {text = "Reserved", placeholder = true, greyed = true, row = 3, col = 6, icon = "Interface\\Icons\\INV_Misc_QuestionMark", greyedMessage = "Reserved for a future sound category."},
     }
 
     if BLU.Modules.flavors and BLU.Modules.flavors.ApplyToTabSpec then

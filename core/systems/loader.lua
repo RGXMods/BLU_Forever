@@ -39,6 +39,7 @@ local moduleRegistry = {
         honor = "honor",
         hardcore = "hardcore",
         achievement = "achievement",
+        profession = "profession",
 
         -- UI/event aliases mapped to concrete module ids.
         honorrank = "honor",
@@ -56,6 +57,8 @@ local moduleRegistry = {
         death_party = "hardcore",
         death_raid = "hardcore",
         death_other = "hardcore",
+        profession_skillup = "profession",
+        recipe_learned = "profession",
     },
     
 
@@ -192,6 +195,7 @@ function BLU:LoadModulesFromSettings()
             "renown",
             "tradingpost",
             "housing",
+            "profession",
         }
 
         for _, moduleName in ipairs(featureModules) do

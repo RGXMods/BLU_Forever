@@ -23,29 +23,19 @@
 --   resource_low    -> UNIT_POWER_UPDATE player < 20%
 --   target_lost     -> PLAYER_TARGET_CHANGED, no target
 --   pvpvictory      -> PVP_MATCH_COMPLETE winner
+--   power_infusion  -> RGXCombat OnPowerInfusion
+--   interrupt       -> RGXCombat OnInterrupt
 --=====================================================================================
 
 local addonName = ...
 local BLU = _G["BLU"]
 local RGX = _G.RGXFramework
 local Combat = RGX and RGX:GetCombat()
-local Auras = RGX and RGX:GetAuras()
 local CombatModule = {}
 
 local PER_TRIGGER_COOLDOWN = 1.0   -- seconds between same trigger fires
 
--- Spell IDs for the current bloodlust-class raid buffs. Matched by ID
--- (locale-independent) rather than name.
-local LUST_SPELL_IDS = {
-    [2825]   = true, -- Bloodlust (Shaman)
-    [32182]  = true, -- Heroism (Shaman)
-    [80353]  = true, -- Time Warp (Mage)
-    [90355]  = true, -- Ancient Hysteria (Hunter exotic pet ability)
-    [264667] = true, -- Primal Rage (Evoker)
-}
-
 CombatModule.lastSoundAt          = {}
-CombatModule.hadLust              = false -- edge-detect Bloodlust-class buffs on player
 CombatModule.savedAmbienceEnabled = nil
 CombatModule.combatMusicHandle    = nil -- handle of the playing combat track, if any
 CombatModule.subscriptions        = {}
@@ -202,29 +192,11 @@ function CombatModule:ScheduleCombatMusicRestart(registry, soundId)
     end)
 end
 
--- RGXAuras owns the 12.1 secret-value boundary and only returns accessible data.
-local function PlayerHasLustAura()
-    if not Auras then return false end
-    for spellId in pairs(LUST_SPELL_IDS) do
-        if Auras:HasPlayerAura(spellId) then return true end
-    end
-    return false
-end
-
-function CombatModule:RefreshLustState()
-    local hasLust = PlayerHasLustAura()
-    if hasLust and not self.hadLust then
-        self:PlayTrigger("lust_sound")
-    end
-    self.hadLust = hasLust
-end
-
 -- ── Lifecycle ────────────────────────────────────────────────────────────────
 
 function CombatModule:Init()
     if not Combat then return end
     if #self.subscriptions > 0 then return end
-    self.hadLust = PlayerHasLustAura()
 
     Subscribe(self, Combat:OnEnter(function()
         self:PlayTrigger("combat_start_sound")
@@ -266,18 +238,31 @@ function CombatModule:Init()
 
     Subscribe(self, Combat:OnProc(function()
         self:PlayTrigger("proc_trigger")
-        self:RefreshLustState()
     end))
+
+    if type(Combat.OnBloodlust) == "function" then
+        Subscribe(self, Combat:OnBloodlust(function()
+            self:PlayTrigger("lust_sound")
+        end))
+    end
+
+    if type(Combat.OnPowerInfusion) == "function" then
+        Subscribe(self, Combat:OnPowerInfusion(function()
+            self:PlayTrigger("power_infusion")
+        end))
+    end
+
+    if type(Combat.OnInterrupt) == "function" then
+        Subscribe(self, Combat:OnInterrupt(function()
+            self:PlayTrigger("interrupt")
+        end))
+    end
 
     Subscribe(self, Combat:OnEncounterEnd(function(encounterID, encounterName, difficultyID, groupSize, success)
         self:PlayTrigger("encounterend")
         if success == 1 then
             self:PlayTrigger("encountervictory")
         end
-    end))
-
-    Subscribe(self, Combat:OnPvPVictory(function()
-        self:PlayTrigger("pvpvictory")
     end))
 
     BLU:PrintDebug("[Combat] Combat module initialized")
@@ -291,7 +276,6 @@ function CombatModule:Cleanup()
     end
     self.subscriptions = {}
     self.lastSoundAt = {}
-    self.hadLust = false
     BLU:PrintDebug("[Combat] Combat module cleaned up")
 end
 

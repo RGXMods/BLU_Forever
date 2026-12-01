@@ -29,16 +29,14 @@ local Combat = {
     OnCrit = capture("crit"),
     OnCritHeal = capture("critHeal"),
     OnProc = capture("proc"),
+    OnBloodlust = capture("bloodlust"),
+    OnPowerInfusion = capture("powerInfusion"),
+    OnInterrupt = capture("interrupt"),
     OnEncounterEnd = capture("encounterEnd"),
     OnPvPVictory = capture("pvpVictory"),
 }
 
-local Auras = {}
-function Auras:HasPlayerAura(spellId)
-    return lustActive and spellId == 2825
-end
-
-_G.GetTime = function()
+GetTime = function()
     return now
 end
 
@@ -47,7 +45,7 @@ _G.RGXFramework = {
         return Combat
     end,
     GetAuras = function()
-        return Auras
+        error("Combat must not query auras directly")
     end,
 }
 
@@ -59,6 +57,8 @@ _G.BLU = {
             selectedSounds = {
                 proc_trigger = "proc",
                 lust_sound = "lust",
+                power_infusion = "pi",
+                interrupt = "interrupt",
             },
             soundVolumes = {},
         },
@@ -82,6 +82,9 @@ local module = assert(chunk("BLU"))
 module:Init()
 
 check(type(callbacks.proc) == "function", "RGXCombat proc callback should be registered")
+check(type(callbacks.bloodlust) == "function", "RGXCombat Bloodlust callback should be registered")
+check(type(callbacks.powerInfusion) == "function", "RGXCombat Power Infusion callback should be registered")
+check(type(callbacks.interrupt) == "function", "RGXCombat interrupt callback should be registered")
 
 local secretUpdate = setmetatable({}, {
     __index = function()
@@ -91,8 +94,12 @@ local secretUpdate = setmetatable({}, {
 
 local function fireProc(hasLust)
     now = now + 2
+    local wasActive = lustActive
     lustActive = hasLust
     callbacks.proc("UNIT_AURA", "player", secretUpdate)
+    if hasLust and not wasActive then
+        callbacks.bloodlust(2825)
+    end
 end
 
 fireProc(false)
@@ -111,9 +118,23 @@ end
 check(procCount == 5, "generic proc should fire for every RGXCombat proc callback")
 check(lustCount == 2, "lust should fire only on false-to-true aura transitions")
 
+callbacks.powerInfusion()
+callbacks.interrupt(2139, "target")
+local infusionCount, interruptCount = 0, 0
+for _, trigger in ipairs(played) do
+    if trigger == "power_infusion" then infusionCount = infusionCount + 1 end
+    if trigger == "interrupt" then interruptCount = interruptCount + 1 end
+end
+check(infusionCount == 1, "Power Infusion should play its selected sound")
+check(interruptCount == 1, "a successful interrupt should play its selected sound")
+
 module:Cleanup()
 check(callbacks.proc == nil, "cleanup should unsubscribe the RGXCombat proc callback")
+check(callbacks.bloodlust == nil and callbacks.powerInfusion == nil and callbacks.interrupt == nil,
+    "cleanup should unsubscribe the new combat callbacks")
 module:Init()
 check(type(callbacks.proc) == "function", "combat should subscribe once after reinitialization")
+check(type(callbacks.bloodlust) == "function" and type(callbacks.powerInfusion) == "function"
+    and type(callbacks.interrupt) == "function", "new combat callbacks should resubscribe after reinitialization")
 
-print("BLU COMBAT SECRET AURA OK (5 proc callbacks, 2 lust gains, clean reinit)")
+print("BLU COMBAT SECRET AURA OK (5 proc callbacks, 2 lust gains, PI, interrupt, clean reinit)")

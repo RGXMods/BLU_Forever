@@ -30,6 +30,8 @@ local EVENT_MODULE_MAP = {
 	housingleveledup = "housing",
 	housingrewardsreceived = "housing",
 	housingdecorcollected = "housing",
+	profession_skillup = "profession",
+	recipe_learned = "profession",
 }
 
 local function CreateSoundDropdown(parent, eventType, label, yOffset, soundType)

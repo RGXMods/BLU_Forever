@@ -32,6 +32,7 @@
 <Script file="core/interface/options/general.lua"/>
 <Script file="core/interface/options/hardcore.lua"/>
 <Script file="core/interface/options/profiles.lua"/>
+<Script file="core/interface/options/professions.lua"/>
  <Script file="core/interface/options/sounds.lua"/>
  <Script file="core/interface/options/sound_panel.lua"/>
 <Script file="core/interface/options/main.lua"/>
@@ -47,6 +48,7 @@
 <Script file="modules/Honor/Honor.lua"/>
 <Script file="modules/Loot/Loot.lua"/>
 <Script file="modules/Collectibles/Collectibles.lua"/>
+<Script file="modules/Profession/Profession.lua"/>
 
 <!-- Commands MUST load after options module is registered -->
 <Script file="core/commands.lua"/>

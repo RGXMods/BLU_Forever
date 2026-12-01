@@ -46,7 +46,6 @@ Next migration target: move `sharedmedia.lua` sound pack scanning into `RGXShare
 | New Toy added | `NEW_TOY_ADDED` | toy box unlock |
 | New Transmog appearance | `TRANSMOG_COLLECTION_SOURCE_ADDED` | single appearance slot unlocked |
 | New Transmog set completed | `TRANSMOG_COLLECTION_UPDATED` | full set completed |
-| New Recipe / Pattern learned | `SKILL_LINE_ABILITY_UPDATE` | profession recipe unlock |
 | New Heirloom collected | `HEIRLOOMS_UPDATED` | heirloom added to collection |
 
 ---
@@ -66,6 +65,7 @@ Next migration target: move `sharedmedia.lua` sound pack scanning into `RGXShare
 - Battle Pet Level / Capture
 - Quest Accept, Turn-In, Watch Update, % Progress (log snapshot diff)
 - Honor Level, PvP Rank
+- Profession skill-up and newly learned recipes/patterns
 - Renown (Major Faction + Covenant), Reputation
 - Trading Post Purchase, Delve
 - Housing Level / Item Acquired

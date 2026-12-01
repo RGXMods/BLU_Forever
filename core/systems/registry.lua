@@ -23,6 +23,8 @@ local defaultBluSounds = {
     death_party = "level_default",
     death_raid = "level_default",
     death_other = "level_default",
+    profession_skillup = "level_default",
+    recipe_learned = "quest_complete_default",
 }
 
 local moduleCategoryMap = {
@@ -39,6 +41,8 @@ local moduleCategoryMap = {
     death_party = "hardcore",
     death_raid = "hardcore",
     death_other = "hardcore",
+    profession_skillup = "profession",
+    recipe_learned = "profession",
 }
 
 local CATEGORY_SOUND_COOLDOWN_SECONDS = 0.20
