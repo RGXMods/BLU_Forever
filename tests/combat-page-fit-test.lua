@@ -31,7 +31,7 @@ function CreateFrame(_, _, parent) return widget(parent) end
 local pager
 local ui = {}
 function ui:CreatePager(host, opts)
-    pager = { frames = {}, page = 1, pageCount = opts.pages,
+    pager = { frames = {}, page = 1, pageCount = opts.pages, tabLabels = opts.tabs,
         GetPage = function(self) return self.page end }
     for index = 1, opts.pages do
         pager.frames[index] = widget(host)
@@ -53,6 +53,7 @@ assert(loadfile("core/interface/options/combat.lua"))("BLU_Forever")
 local panel = widget()
 BLU.CreateCombatPanel(panel)
 check(pager.pageCount == 3, "two trigger pages and a separate music page")
+check(pager.tabLabels and #pager.tabLabels == pager.pageCount, "each page gets a pill sub-category label")
 local seen = {}
 for pageIndex, frame in ipairs(pager.frames) do
     local count = 0

@@ -31,6 +31,10 @@ local COMBAT_TRIGGER_PAGES = {
     },
 }
 
+-- Sub-category chips, one per declared page, drawn between the header and the
+-- trigger rows by the framework pager.
+local COMBAT_PAGE_TABS = { "Combat", "Crits & Alerts", "Music" }
+
 local function EnsureCombatDB()
     if not BLU or not BLU.db then
         return nil
@@ -1047,7 +1051,10 @@ function BLU.CreateCombatPanel(panel)
     pagerHost:SetPoint("TOPLEFT", 0, -88)
     pagerHost:SetPoint("BOTTOMRIGHT", -10, 10)
 
-    local pager = _G.RGXFramework:GetUI():CreatePager(pagerHost, { pages = #COMBAT_TRIGGER_PAGES })
+    local pager = _G.RGXFramework:GetUI():CreatePager(pagerHost, {
+        pages = #COMBAT_TRIGGER_PAGES,
+        tabs = COMBAT_PAGE_TABS,
+    })
     panel.combatPager = pager
     local function RefreshPageTitle()
         local musicPage = pager:GetPage() == #COMBAT_TRIGGER_PAGES

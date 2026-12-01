@@ -1,3 +1,8 @@
+# v1.3.0 - 2026-12-01
+
+- Combat now uses pill sub-category buttons under the header instead of Back/Next: Combat, Crits & Alerts, and Music. Clicking a chip switches page; the rows, selections, volumes and cooldowns are unchanged.
+- Requires RGX-Framework 2.24.0 for the pill-tab navigation.
+
 # v1.2.0 - 2026-12-01
 
 - Combat is now paged: Back/Next navigation covers every real combat trigger, including Power Infusion and interrupts, with the combat music track on its own page. Selections, volumes and per-trigger cooldowns persist across pages and reloads.
