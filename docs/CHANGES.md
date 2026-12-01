@@ -2,7 +2,7 @@
 
 - Combat now uses centered pill sub-category buttons above the description instead of Back/Next: Combat, Offensive, Defensive, Targets, Raid/Dungeon, and Music. Clicking a chip switches page; selections, volumes and cooldowns are unchanged.
 - Main tab buttons have stronger cut corners and complete active/hover outlines. The two-column, two-row management block, divider, and four-column, three-row event block are preserved.
-- Requires RGX-Framework 2.24.0 for the pill-tab navigation.
+- Requires RGX-Framework 2.24.1 for centered pill navigation and complete cut-corner highlights.
 
 # v1.2.0 - 2026-12-01
 

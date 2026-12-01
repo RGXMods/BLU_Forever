@@ -12,8 +12,14 @@ check(combat:find("pages = #COMBAT_TRIGGER_PAGES", 1, true),
     "Combat uses the framework pager for every declared page")
 check(combat:find("tabs = COMBAT_PAGE_TABS", 1, true),
     "Combat pages navigate through pill sub-category chips")
-check(combat:find('local COMBAT_PAGE_TABS = { "Combat", "Crits & Alerts", "Music" }', 1, true),
-    "each combat page has a chip label")
+local declaration = combat:match("local COMBAT_PAGE_TABS = {([^}]+)}")
+check(declaration ~= nil, "combat declares labels for framework-owned navigation")
+local labels = {}
+for label in declaration:gmatch('"([^"]+)"') do
+    check(label:match("%S") ~= nil, "navigation labels are not empty")
+    check(not labels[label], "navigation labels are unique")
+    labels[label] = true
+end
 check(combat:find("panel.combatPager = pager", 1, true), "the pager is inspectable on the panel")
 check(not combat:find("COMBAT_TRIGGER_PAGES[1]", 1, true), "Combat no longer renders only the first page")
 check(combat:find("for pageIndex, triggers in ipairs(COMBAT_TRIGGER_PAGES)", 1, true),

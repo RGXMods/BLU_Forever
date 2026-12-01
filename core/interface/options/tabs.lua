@@ -1039,29 +1039,6 @@ function BLU.CreateTabButton(parent, text, index, row, col, panel, icon)
         self:SetActive(false)
     end
 
-    if button._fwTab then
-        local UIfw = _G.RGXUI
-        local function Primary()
-            local design = BLU.Modules and BLU.Modules.design
-            return design and design.Colors and design.Colors.Primary
-        end
-        button:SetScript("OnEnter", function(self)
-            if not self.isActive then UIfw:PaintTab(self, "hover", Primary()) end
-        end)
-        button:SetScript("OnLeave", function(self)
-            if not self.isActive then UIfw:PaintTab(self, "idle") end
-        end)
-        function button:SetActive(active)
-            self.isActive = active
-            UIfw:PaintTab(self, active and "active" or "idle", Primary())
-            if self.text then self.text:SetAlpha((self.isPlaceholder and not active) and 0.6 or 1) end
-            if self.icon then
-                self.icon:SetDesaturated(self.isPlaceholder and true or false)
-                self.icon:SetAlpha(active and 1 or 0.9)
-            end
-        end
-        button:SetActive(false)
-    end
     return button
 end
 
