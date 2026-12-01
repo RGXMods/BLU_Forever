@@ -63,7 +63,17 @@ check(options:find('New Recipe / Pattern Sound', 1, true), "the page has a recip
 check(init:find('"profession"', 1, true), "profession initializes with the other feature modules")
 check(xml:find('core/interface/options/professions.lua', 1, true), "the options file is loaded")
 check(xml:find('modules/Profession/Profession.lua', 1, true), "the runtime module is loaded")
-check(toc:find('X-RGX-Framework-MinVersion: 2.23.0', 1, true),
-    "the TOC requires the first framework with the new callbacks")
+local minVersion = toc:match("X%-RGX%-Framework%-MinVersion: ([%d%.]+)")
+check(minVersion ~= nil, "the TOC declares a framework minimum")
+local function versionAtLeast(version, major, minor, patch)
+    local a, b, c = version:match("^(%d+)%.(%d+)%.(%d+)")
+    a, b, c = tonumber(a), tonumber(b), tonumber(c)
+    if a == nil then return false end
+    if a ~= major then return a > major end
+    if b ~= minor then return b > minor end
+    return c >= patch
+end
+check(versionAtLeast(minVersion, 2, 24, 0),
+    "the TOC requires the pill-tab framework, which also carries the combat and profession callbacks")
 
 print("PROFESSION TRIGGERS OK (skill, recipe, disable, cleanup, legacy tolerance, full wiring)")
