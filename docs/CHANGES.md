@@ -1,3 +1,9 @@
+# v1.2.0 - 2026-12-01
+
+- Combat is now paged: Back/Next navigation covers every real combat trigger, including Power Infusion and interrupts, with the combat music track on its own page. Selections, volumes and per-trigger cooldowns persist across pages and reloads.
+- Professions is the first button in a new third event row, with sounds for profession skill-ups and newly learned recipes or patterns. The two management columns keep their existing two-row layout and divider.
+- Requires RGX-Framework 2.23.0 for the new combat and profession callbacks.
+
 # v1.1.18 - 2026-11-30
 
 - Refresh external sound packs alongside custom sounds. Missing custom files no longer leave invalid entries in the saved profile.

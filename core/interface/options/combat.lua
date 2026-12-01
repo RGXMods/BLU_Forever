@@ -10,8 +10,24 @@ local COMBAT_TRIGGER_PAGES = {
     {
         { id = "combat_start_sound", title = "Combat Start Sound" },
         { id = "combat_end_sound", title = "Combat End Sound" },
-        { id = "combat_music_track", title = "Combat Music Track" },
         { id = "lust_sound", title = "Lust / Heroism Sound" },
+        { id = "low_health", title = "Low Health Sound" },
+        { id = "execute_window", title = "Execute Window Sound" },
+        { id = "proc_trigger", title = "Proc Trigger Sound" },
+        { id = "power_infusion", title = "Power Infusion Sound" },
+    },
+    {
+        { id = "critical_hit", title = "Critical Hit Sound" },
+        { id = "critical_heal", title = "Critical Heal Sound" },
+        { id = "resource_capped", title = "Resource Capped Sound" },
+        { id = "resource_low", title = "Resource Low Sound" },
+        { id = "target_lost", title = "Target Lost Sound" },
+        { id = "interrupt", title = "Interrupt Sound" },
+        { id = "encounterend", title = "Encounter End Sound" },
+        { id = "encountervictory", title = "Encounter Victory Sound" },
+    },
+    {
+        { id = "combat_music_track", title = "Combat Music Track" },
     },
 }
 
@@ -770,6 +786,8 @@ end
 		end
 		apply(GetSelectedVolume(triggerId))
 	end
+    frame:HookScript("OnSizeChanged", function() frame:Refresh() end)
+    frame:HookScript("OnShow", function() frame:Refresh() end)
 
 	return frame
 	end
@@ -777,9 +795,7 @@ end
 	local function CreateCombatRow(parent)
 	local row = CreateFrame("Frame", nil, parent, "BackdropTemplate")
 	row:SetHeight(68)
-	row:SetBackdrop(BLU.Modules.design.Backdrops.Solid)
-	row:SetBackdropColor(BLU.Color("fill", 0.08, 0.11, 0.15, 0.92))
-	row:SetBackdropBorderColor(BLU.Color("border", 0.14, 0.20, 0.28, 1))
+	BLU.Modules.design:ApplyBackdrop(row, "Solid", {0.08, 0.11, 0.15, 0.92}, {0.14, 0.20, 0.28, 1})
 
 	local title = row:CreateFontString(nil, "OVERLAY", "GameFontNormal")
 	title:SetPoint("TOPLEFT", 10, -6)
@@ -875,13 +891,14 @@ end
 
 		dropdownButton:SetPoint("LEFT", row, "LEFT", 10, 0)
 		dropdownButton:SetPoint("TOP", currentSound, "BOTTOM", 0, -5)
-		dropdownButton:SetWidth(220)
+		local width = row:GetWidth() or 300
+		dropdownButton:SetWidth(math.max(80, math.min(220, width - (showVolume and 176 or 90))))
 
 		testButton:SetPoint("RIGHT", row, "RIGHT", -10, 0)
 		testButton:SetPoint("TOP", currentSound, "BOTTOM", 0, -5)
 
 		if showVolume then
-			volumeControl:SetPoint("CENTER", dropdownButton, "CENTER", 0, 0)
+			volumeControl:SetPoint("TOP", dropdownButton, "TOP", 0, -2)
 			volumeControl:SetPoint("LEFT", dropdownButton, "RIGHT", 12, 0)
 			volumeControl:SetPoint("RIGHT", testButton, "LEFT", -12, 0)
 		volumeControl:Show()
@@ -1024,31 +1041,55 @@ function BLU.CreateCombatPanel(panel)
     intro:SetPoint("TOPRIGHT", 0, -64)
     intro:SetJustifyH("LEFT")
     intro:SetTextColor(BLU.Color("text", 0.6, 0.66, 0.72))
-    intro:SetText("Pick a sound for each combat trigger.")
+    intro:SetText("Pick a sound for each combat trigger. Combat music has its own page.")
 
-	local triggerRows = {}
-	for index = 1, #(COMBAT_TRIGGER_PAGES[1] or {}) do
-		local row = CreateCombatRow(content)
-		local y = -102 - ((index - 1) * 80)
-		row:SetPoint("TOPLEFT", content, "TOPLEFT", 0, y)
-		row:SetPoint("TOPRIGHT", content, "TOPRIGHT", -10, y)
+    local pagerHost = CreateFrame("Frame", nil, content)
+    pagerHost:SetPoint("TOPLEFT", 0, -88)
+    pagerHost:SetPoint("BOTTOMRIGHT", -10, 10)
 
-		triggerRows[index] = row
+    local pager = _G.RGXFramework:GetUI():CreatePager(pagerHost, { pages = #COMBAT_TRIGGER_PAGES })
+    panel.combatPager = pager
+    local function RefreshPageTitle()
+        local musicPage = pager:GetPage() == #COMBAT_TRIGGER_PAGES
+        title:SetText(BLU.Hex() .. (musicPage and "Combat Music" or "Combat Triggers") .. "|r")
+        intro:SetText(musicPage and "Choose the music that plays during combat."
+            or "Pick a sound for each combat trigger. PvP Victory is in Honor.")
     end
+    for pageIndex, pageFrame in ipairs(pager.frames) do
+        pageFrame:HookScript("OnShow", RefreshPageTitle)
+    end
+    RefreshPageTitle()
 
-    local function RenderPage()
-        local page = COMBAT_TRIGGER_PAGES[1] or {}
-        for index, row in ipairs(triggerRows) do
-            local triggerInfo = page[index]
-            if triggerInfo then
-                row:Show()
-                row:SetTriggerInfo(triggerInfo)
-            else
-                row:SetTriggerInfo(nil)
-                row:Hide()
+    for pageIndex, triggers in ipairs(COMBAT_TRIGGER_PAGES) do
+        local pageFrame = pager.frames[pageIndex]
+        local rows = {}
+        for index = 1, 8 do
+            local row = CreateCombatRow(pageFrame)
+            row:SetTriggerInfo(triggers[index])
+            if not triggers[index] then row:Hide() end
+            rows[index] = row
+        end
+
+        local function LayoutRows()
+            local availableWidth = pageFrame:GetWidth() or 600
+            local gap = 8
+            local rowWidth = math.max(120, (availableWidth - gap) / 2)
+            local musicPage = pageIndex == #COMBAT_TRIGGER_PAGES
+            local visualRows = math.ceil(#triggers / 2)
+            local availableHeight = pageFrame:GetHeight() or 300
+            if availableHeight <= 0 then availableHeight = 300 end
+            local rowHeight = math.min(68, (availableHeight - gap * (visualRows - 1)) / visualRows)
+            for index, row in ipairs(rows) do
+                local column = (index - 1) % 2
+                local visualRow = math.floor((index - 1) / 2)
+                row:ClearAllPoints()
+                row:SetPoint("TOPLEFT", column * (rowWidth + gap), -(visualRow * (rowHeight + gap)))
+                row:SetSize(musicPage and availableWidth or rowWidth, rowHeight)
+                row:Refresh()
             end
         end
+        pageFrame:HookScript("OnSizeChanged", LayoutRows)
+        pageFrame:HookScript("OnShow", LayoutRows)
+        LayoutRows()
     end
-
-    RenderPage()
 end

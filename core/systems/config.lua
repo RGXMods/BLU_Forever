@@ -48,6 +48,7 @@ Config.defaults = {
             honorrank = true,
             loot = true,
             collectibles = true,
+            profession = true,
         },
         
         -- Sound selections (will be populated dynamically)
@@ -68,6 +69,8 @@ Config.defaults = {
             death_party = "None",
             death_raid = "None",
             death_other = "None",
+            profession_skillup = "None",
+            recipe_learned = "None",
         },
         userCustomSounds = {},
         
@@ -87,6 +90,8 @@ Config.defaults = {
             death_party = "medium",
             death_raid = "medium",
             death_other = "medium",
+            profession_skillup = "medium",
+            recipe_learned = "medium",
             combat_start_sound = "medium",
             combat_end_sound = "medium",
             combat_music_track = "medium",
@@ -111,6 +116,8 @@ Config.defaults = {
             death_party = "Master",
             death_raid = "Master",
             death_other = "Master",
+            profession_skillup = "Master",
+            recipe_learned = "Master",
             combat_start_sound = "Master",
             combat_end_sound = "Master",
             combat_music_track = "Music",

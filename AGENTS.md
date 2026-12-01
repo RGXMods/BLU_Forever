@@ -9,8 +9,8 @@ disabled.
 
 - `BLU_Forever.toc` is the single load manifest; `BLU_Forever.xml` defines
   runtime load order. SavedVariables: `BLUForeverDB`.
-- Kept feature modules (`modules/`): Combat, Honor, LevelUp, Loot, Quest,
-  Reputation, Debug. Removed: Achievement, BattlePet, Collectibles, Delve,
+- Kept feature modules (`modules/`): Combat, Honor, LevelUp, Loot, Profession,
+  Quest, Reputation, Debug. Removed: Achievement, BattlePet, Collectibles, Delve,
   Housing, Prey, Renown, TradingPost — including their tabs, defaults,
   registry categories, sound entries, and muter IDs.
 - `core/interface/options/tabs.lua` defines the tab grid; `core/systems/`
@@ -31,10 +31,10 @@ disabled.
 
 ## Testing And Release
 
-There is no build step or automated test suite. Install with RGX-Framework on
-the WoW Forever beta and verify: `/blu` opens options, all tabs render
-(General, Combat, Honor, Level Up, Loot, Quest, Reputation, Profiles,
-Sounds), the minimap button toggles via `/blu icon on|off`, level-up and
+Shared CI checks Lua 5.1 syntax and XML and runs every `tests/*-test.lua`.
+Install with RGX-Framework on the WoW Forever beta and verify: `/blu` opens
+options, all tabs render (General, Combat, Honor, Level Up, Loot, Professions,
+Quest, Reputation, Profiles, Sounds), the minimap button toggles via `/blu icon on|off`, level-up and
 quest triggers fire, and profile switching persists. Stable releases use
 `vX.Y.Z` tags in GitLab, mirrored to GitHub.
 

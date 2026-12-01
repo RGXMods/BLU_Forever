@@ -21,10 +21,12 @@ BLU Forever gives combat, progression, and Hardcore moments their own audio cues
   switches and sound-volume policies use the normal BLU sound registry.
 - **Reputation sounds** — rank-up triggers for faction grinds.
 - **Honor and PvP** — assign sounds to Honor milestones, Honor gains, or a supported PvP victory.
-- **Combat** — use separate cues for entering and leaving combat and for detected Bloodlust or Heroism buffs. Choose an optional combat music track.
+- **Combat** — separate cues for entering and leaving combat, Bloodlust or Heroism, Power Infusion, interrupts, procs and the other paged combat triggers. Choose an optional combat music track.
+- **Profession triggers** — profession skill-up and newly learned recipe/pattern sounds.
+- **Collections tab** — collectible milestone triggers (mounts, pets, toys, transmog) are reserved for the Forever client's Collections system.
 - **Hardcore** — set distinct reactions for your own death, a party member, a raid member, or another player. Group and other-player reactions require the client to expose the relevant combat event.
 - **Minimap button** — left-click opens the options panel; drag to reposition; Ctrl+Right-click hides it (`/blu icon on` restores).
-- **Full options panel** — General, Combat, Honor, Level Up, Legacy, Loot, Quest, Reputation, Profiles, and Sounds tabs with profile support.
+- **Full options panel** — General, Combat, Honor, Level Up, Legacy, Loot, Professions, Quest, Reputation, Profiles, and Sounds tabs with profile support.
 - **Your sound library** — preview Blizzard cues, bundled game sounds, compatible shared-media packs, or custom `.ogg`, `.mp3`, and `.wav` files.
 
 ## Removed vs Retail BLU

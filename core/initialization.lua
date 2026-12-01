@@ -117,7 +117,8 @@ function BLU:Initialize()
 		"honor",
 		"loot",
 		"collectibles",
-		"hardcore"
+		"hardcore",
+		"profession"
 	})
 
 	BLU:PrintDebug("[Init] BLU.db after Phase 4: " .. tostring(BLU.db))
