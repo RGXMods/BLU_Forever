@@ -63,7 +63,7 @@ check(options:find('New Recipe / Pattern Sound', 1, true), "the page has a recip
 check(init:find('"profession"', 1, true), "profession initializes with the other feature modules")
 check(xml:find('core/interface/options/professions.lua', 1, true), "the options file is loaded")
 check(xml:find('modules/Profession/Profession.lua', 1, true), "the runtime module is loaded")
-check(toc:find('X-RGX-Framework-MinVersion: 2.22.0', 1, true),
+check(toc:find('X-RGX-Framework-MinVersion: 2.23.0', 1, true),
     "the TOC requires the first framework with the new callbacks")
 
 print("PROFESSION TRIGGERS OK (skill, recipe, disable, cleanup, legacy tolerance, full wiring)")
