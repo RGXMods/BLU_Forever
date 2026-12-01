@@ -10,19 +10,25 @@ local COMBAT_TRIGGER_PAGES = {
     {
         { id = "combat_start_sound", title = "Combat Start Sound" },
         { id = "combat_end_sound", title = "Combat End Sound" },
-        { id = "lust_sound", title = "Lust / Heroism Sound" },
-        { id = "low_health", title = "Low Health Sound" },
-        { id = "execute_window", title = "Execute Window Sound" },
-        { id = "proc_trigger", title = "Proc Trigger Sound" },
-        { id = "power_infusion", title = "Power Infusion Sound" },
     },
     {
+        { id = "lust_sound", title = "Lust / Heroism Sound" },
+        { id = "proc_trigger", title = "Proc Trigger Sound" },
+        { id = "power_infusion", title = "Power Infusion Sound" },
+        { id = "execute_window", title = "Execute Window Sound" },
         { id = "critical_hit", title = "Critical Hit Sound" },
-        { id = "critical_heal", title = "Critical Heal Sound" },
-        { id = "resource_capped", title = "Resource Capped Sound" },
+    },
+    {
+        { id = "low_health", title = "Low Health Sound" },
         { id = "resource_low", title = "Resource Low Sound" },
+        { id = "resource_capped", title = "Resource Capped Sound" },
+        { id = "critical_heal", title = "Critical Heal Sound" },
+    },
+    {
         { id = "target_lost", title = "Target Lost Sound" },
         { id = "interrupt", title = "Interrupt Sound" },
+    },
+    {
         { id = "encounterend", title = "Encounter End Sound" },
         { id = "encountervictory", title = "Encounter Victory Sound" },
     },
@@ -31,9 +37,9 @@ local COMBAT_TRIGGER_PAGES = {
     },
 }
 
--- Sub-category chips, one per declared page, drawn between the header and the
--- trigger rows by the framework pager.
-local COMBAT_PAGE_TABS = { "Combat", "Crits & Alerts", "Music" }
+-- Sub-category chips, one per declared page. They sit centered directly under
+-- the header, above the description line and the trigger rows.
+local COMBAT_PAGE_TABS = { "Combat", "Offensive", "Defensive", "Targets", "Raid/Dungeon", "Music" }
 
 local function EnsureCombatDB()
     if not BLU or not BLU.db then
@@ -1040,20 +1046,29 @@ function BLU.CreateCombatPanel(panel)
 
     RefreshToggle()
 
+    -- Chips first, then the description, then the rows. The chip row lives in
+    -- its own host so it can sit above the description and stay centered.
+    local tabHost = CreateFrame("Frame", nil, content)
+    tabHost:SetPoint("TOPLEFT", 0, -52)
+    tabHost:SetPoint("TOPRIGHT", 0, -52)
+    tabHost:SetHeight(22)
+
     local intro = content:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-    intro:SetPoint("TOPLEFT", 0, -64)
-    intro:SetPoint("TOPRIGHT", 0, -64)
+    intro:SetPoint("TOPLEFT", tabHost, "BOTTOMLEFT", 0, -8)
+    intro:SetPoint("TOPRIGHT", tabHost, "BOTTOMRIGHT", 0, -8)
     intro:SetJustifyH("LEFT")
     intro:SetTextColor(BLU.Color("text", 0.6, 0.66, 0.72))
     intro:SetText("Pick a sound for each combat trigger. Combat music has its own page.")
 
     local pagerHost = CreateFrame("Frame", nil, content)
-    pagerHost:SetPoint("TOPLEFT", 0, -88)
+    pagerHost:SetPoint("TOPLEFT", intro, "BOTTOMLEFT", 0, -8)
     pagerHost:SetPoint("BOTTOMRIGHT", -10, 10)
 
     local pager = _G.RGXFramework:GetUI():CreatePager(pagerHost, {
         pages = #COMBAT_TRIGGER_PAGES,
         tabs = COMBAT_PAGE_TABS,
+        tabHost = tabHost,
+        tabAlign = "center",
     })
     panel.combatPager = pager
     local function RefreshPageTitle()

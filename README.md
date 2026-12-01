@@ -21,12 +21,12 @@ BLU Forever gives combat, progression, and Hardcore moments their own audio cues
   switches and sound-volume policies use the normal BLU sound registry.
 - **Reputation sounds** — rank-up triggers for faction grinds.
 - **Honor and PvP** — assign sounds to Honor milestones, Honor gains, or a supported PvP victory.
-- **Combat** — separate cues for entering and leaving combat, Bloodlust or Heroism, Power Infusion, interrupts, procs and the other paged combat triggers. Choose an optional combat music track.
+- **Combat action sounds** — centered subcategory pills above the description: **Combat**, **Offensive**, **Defensive**, **Targets**, **Raid/Dungeon**, and **Music**. Assign sounds for combat transitions, Bloodlust/Heroism, Power Infusion, procs, health/resource alerts, critical hits/heals, target loss, interrupts, and encounter results. Music has its own page.
 - **Profession triggers** — profession skill-up and newly learned recipe/pattern sounds.
 - **Collections tab** — collectible milestone triggers (mounts, pets, toys, transmog) are reserved for the Forever client's Collections system.
 - **Hardcore** — set distinct reactions for your own death, a party member, a raid member, or another player. Group and other-player reactions require the client to expose the relevant combat event.
 - **Minimap button** — left-click opens the options panel; drag to reposition; Ctrl+Right-click hides it (`/blu icon on` restores).
-- **Full options panel** — General, Combat, Honor, Level Up, Legacy, Loot, Professions, Quest, Reputation, Profiles, and Sounds tabs with profile support.
+- **Full options panel** — cut-corner main buttons with complete active/hover outlines. General, Profiles, Debug, and Sounds occupy two management columns and two rows; the divider separates four event columns and three rows, including Professions and reserved slots.
 - **Your sound library** — preview Blizzard cues, bundled game sounds, compatible shared-media packs, or custom `.ogg`, `.mp3`, and `.wav` files.
 
 ## Removed vs Retail BLU

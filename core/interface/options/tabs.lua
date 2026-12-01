@@ -932,15 +932,24 @@ function BLU.CreateTabButton(parent, text, index, row, col, panel, icon)
     border:SetBackdropBorderColor(BLU.Color("border", 0.14, 0.20, 0.28, 1))
     button.border = border
 
-    -- While the RGX-Framework theme override is on, the tab takes the framework's tab look for the chosen style
-    -- (the game's tab art in WoW Classic / WoW Forever, rounded chips in Material Round).
+    -- Main tabs keep their cut-corner silhouette independently of colour override.
     do
-        local D, UIfw = _G.RGXDesign, _G.RGXUI
-        if D and D.IsThemeOverride and D:IsThemeOverride() and UIfw and UIfw.SkinTab and UIfw.PaintTab then
+        local framework = _G.RGXFramework
+        local D = framework and framework:GetDesign()
+        if D and D.WithStyle and D.ApplyPanel then
             bg:Hide()
             border:Hide()
-            UIfw:SkinTab(button)
-            button._fwTab = true
+            -- Use the cut-corner panel art rather than the client's tab atlases.
+            -- Painting still uses the active theme's fill and accent colours.
+            D:WithStyle("forever", function()
+                D:ApplyPanel(button, { radius = 8, color = "surface", borderColor = "border", line = false })
+            end)
+            button.bg = {
+                SetColorTexture = function(_, r, g, b, a) button:SetPanelColor({r, g, b}, nil, a) end,
+            }
+            button.border = {
+                SetBackdropBorderColor = function(_, r, g, b) button:SetPanelColor(nil, {r, g, b}) end,
+            }
         end
     end
 
@@ -1076,24 +1085,22 @@ function Tabs:Init()
     end
 
     BLU.OptionsTabs = {
-        -- Fixed grid. Two management columns stay at two rows: General/Debug
-        -- and Profiles/Sounds. Events use columns 3-6 and grow into row 3
-        -- when Professions is present. No box; divider after column 2.
-        -- Row 1
+        -- Management uses two columns and two rows. Events use four columns
+        -- and three rows, centered on the same vertical axis across the divider.
         {text = "General",     create = BLU.CreateGeneralPanel,  row = 1, col = 1, icon = "Interface\\Icons\\INV_Misc_Gear_08"},
         {text = "Profiles",    create = BLU.CreateProfilesPanel, row = 1, col = 2, icon = "Interface\\Icons\\Ability_Marksmanship"},
+        {text = "Debug",        create = BLU.CreateDebugPanel,    row = 2, col = 1, icon = "Interface\\Icons\\INV_Misc_Gear_03"},
+        {text = "Sounds",      create = BLU.CreateSoundsPanel,   row = 2, col = 2, icon = "Interface\\Icons\\INV_Misc_Bell_01"},
+        -- Event row 1
         {text = "Level Up",    eventType = "levelup",            row = 1, col = 3, feature = "levelup",     icon = "Interface\\Icons\\Achievement_Level_100"},
         {text = "Quest",       eventType = "quest",              row = 1, col = 4, feature = "quest",       icon = "Interface\\Icons\\INV_Misc_Note_01"},
         {text = "Combat",      create = combatPanel,             row = 1, col = 5, feature = "combat",      icon = "Interface\\Icons\\Ability_Warrior_Charge"},
         {text = "Legacy",      eventType = "achievement",        row = 1, col = 6, feature = "achievement",  icon = "Interface\\Icons\\Achievement_Quests_Completed_08"},
-        -- Row 2
-        {text = "Debug",        create = BLU.CreateDebugPanel,    row = 2, col = 1, icon = "Interface\\Icons\\INV_Misc_Gear_03"},
-        {text = "Sounds",      create = BLU.CreateSoundsPanel,   row = 2, col = 2, icon = "Interface\\Icons\\INV_Misc_Bell_01"},
+        -- Event row 2
         {text = "Reputation",  eventType = "reputation",         row = 2, col = 3, feature = "reputation",  icon = "Interface\\Icons\\Achievement_Reputation_01"},
         {text = "Loot",         eventType = "loot",               row = 2, col = 4, feature = "loot",        icon = "Interface\\Icons\\INV_Misc_Coin_02"},
         {text = "Honor",        eventType = "honorrank",          row = 2, col = 5, feature = "honorrank",   icon = "Interface\\Icons\\PVPCurrency-Honor-Horde"},
         {text = "Hardcore",    create = BLU.CreateHardcorePanel, row = 2, col = 6, feature = "hardcore",    icon = "Interface\\Icons\\Spell_Shadow_AnimateDead"},
-        -- Row 3 (events only; the two management columns stay at two rows)
         {text = "Professions", create = professionsPanel,         row = 3, col = 3, feature = "profession", icon = "Interface\\Icons\\Trade_Blacksmithing"},
         {text = "Reserved", placeholder = true, greyed = true, row = 3, col = 4, icon = "Interface\\Icons\\INV_Misc_QuestionMark", greyedMessage = "Reserved for a future sound category."},
         {text = "Reserved", placeholder = true, greyed = true, row = 3, col = 5, icon = "Interface\\Icons\\INV_Misc_QuestionMark", greyedMessage = "Reserved for a future sound category."},
