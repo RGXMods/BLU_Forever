@@ -8,8 +8,12 @@ local function read(path)
 end
 
 local combat = read("core/interface/options/combat.lua")
-check(combat:find("CreatePager(pagerHost, { pages = #COMBAT_TRIGGER_PAGES })", 1, true),
+check(combat:find("pages = #COMBAT_TRIGGER_PAGES", 1, true),
     "Combat uses the framework pager for every declared page")
+check(combat:find("tabs = COMBAT_PAGE_TABS", 1, true),
+    "Combat pages navigate through pill sub-category chips")
+check(combat:find('local COMBAT_PAGE_TABS = { "Combat", "Crits & Alerts", "Music" }', 1, true),
+    "each combat page has a chip label")
 check(combat:find("panel.combatPager = pager", 1, true), "the pager is inspectable on the panel")
 check(not combat:find("COMBAT_TRIGGER_PAGES[1]", 1, true), "Combat no longer renders only the first page")
 check(combat:find("for pageIndex, triggers in ipairs(COMBAT_TRIGGER_PAGES)", 1, true),
@@ -53,5 +57,12 @@ check(tabs:find('text = "Profiles",    create = BLU.CreateProfilesPanel, row = 1
     "Profiles remains in management row one")
 check(tabs:find('text = "Sounds",      create = BLU.CreateSoundsPanel,   row = 2, col = 2', 1, true),
     "Sounds remains in management row two")
+
+local pageCount = select(2, combat:gsub("\n    {\n        { id =", ""))
+check(pageCount > 1, "combat declares more than one page")
+local tabDeclaration = combat:match("local COMBAT_PAGE_TABS = {([^}]+)}")
+check(tabDeclaration ~= nil, "chip labels are declared")
+local tabCount = select(2, tabDeclaration:gsub('"', "")) / 2
+check(tabCount == pageCount, "every combat page has exactly one chip label")
 
 print("COMBAT PAGER OK (15 triggers plus separate music, framework pager, Professions, management layout preserved)")
