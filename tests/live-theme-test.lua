@@ -79,10 +79,68 @@ do
   _G.RGXDesign.SetPixelBackdrop = nil
 end
 
--- Tabs take the framework's tab look while the override is on.
+-- Actual tabs use the shared renderer and preserve live state colours with
+-- either override choice. Geometry selection must not disable theme behaviour.
 do
-  local fh = assert(io.open("core/interface/options/tabs.lua")); local tabsSrc = fh:read("*a"); fh:close()
-  check(tabsSrc:find("D:IsThemeOverride() and UIfw and UIfw.SkinTab", 1, true) and tabsSrc:find("UIfw:SkinTab(button)", 1, true), "under the override the tabs use the framework's tab skin")
-  check(tabsSrc:find('UIfw:PaintTab(self, active and "active" or "idle", Primary())', 1, true), "the tab states are painted by the framework")
+  local widget
+  local noop = function() end
+  local methods = {}
+  function methods:SetScript(name, fn) self.scripts[name] = fn end
+  function methods:HookScript(name, fn) self.scripts[name] = fn end
+  function methods:CreateTexture() return widget() end
+  function methods:CreateFontString() return widget() end
+  widget = function()
+    return setmetatable({scripts = {}}, {__index = function(_, key)
+      if methods[key] then return methods[key] end
+      if key:match("^%u") then return noop end
+    end})
+  end
+  _G.CreateFrame = function() return widget() end
+  local style
+  _G.RGXDesign.WithStyle = function(_, selected, fn)
+    local previous = style
+    style = selected
+    fn()
+    style = previous
+  end
+  local rendered = 0
+  _G.RGXDesign.ApplyPanel = function(_, button)
+    rendered = rendered + 1
+    check(style == "forever", "shared renderer receives the cut-corner style")
+    function button:SetPanelColor(fill, ring)
+      if fill then self.renderedFill = fill end
+      if ring then self.renderedRing = ring end
+    end
+  end
+  _G.RGXFramework = { GetDesign = function() return _G.RGXDesign end }
+  BLU.Modules.design = Design
+  assert(loadfile("core/interface/options/tabs.lua"))("BLU_Forever")
+  for _, enabled in ipairs({false, true}) do
+    override = enabled
+    Design:RefreshBrand()
+    for index, name in ipairs({"General", "Profiles", "Debug", "Sounds"}) do
+      local selected
+      local panel = {SelectTab = function(_, value) selected = value end}
+      local button = BLU.CreateTabButton(widget(), name, index, 1, 1, panel)
+      button:SetActive(true)
+      check(button.renderedRing[1] == Design.Colors.Primary[1],
+        "active ring follows the live primary under either override choice")
+      button.scripts.OnLeave(button)
+      check(button.renderedRing[1] == Design.Colors.Primary[1],
+        "pointer leave does not erase an active highlight")
+      button:SetActive(false)
+      local idle = BLU.Color("border", 0.14, 0.20, 0.28, 1)
+      check(button.renderedRing[1] == idle, "idle state restores the current palette border")
+      button.scripts.OnEnter(button)
+      check(button.renderedRing[1] == Design.Colors.Primary[1],
+        "hover state reaches the shared renderer")
+      button.scripts.OnLeave(button)
+      check(button.renderedRing[1] == BLU.Color("border", 0.3, 0.3, 0.3, 1),
+        "leaving an idle tab clears the hover accent")
+      button.scripts.OnClick(button)
+      check(selected == index, "click still selects the owning page")
+    end
+  end
+  check(rendered == 8, "all management tabs use the shared renderer with override on and off")
 end
 io.write("live-theme OK\n")

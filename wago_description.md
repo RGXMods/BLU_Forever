@@ -1,5 +1,17 @@
 # BLU | Better Level-Up! (Forever)
 
+## Combat action sounds and navigation
+
+Combat uses centered pills above the description: **Combat**, **Offensive**,
+**Defensive**, **Targets**, **Raid/Dungeon**, and **Music**. Existing encounter
+results live under Raid/Dungeon; the optional combat music track has its own
+page. Sound selections, per-trigger volumes, cooldowns and profiles are preserved.
+
+The main buttons have stronger cut corners and complete active/hover outlines.
+General, Profiles, Debug and Sounds retain their two-column, two-row management
+block beside the divider. Event categories use four columns and three rows,
+including Professions with skill-up and newly learned recipe/pattern sounds.
+
 |cff05dffaB|r|cffffffffetter|r |cff05dffaL|r|cffffffffevel-|r|cff05dffaU|r|cffffffffp|r! (Forever) is the WoW Forever (Classic beta, Interface 16001) build of BLU: replacement sounds for the level-up moments that matter, powered by [RGX-Framework](https://github.com/RGXMods/RGX-Framework). Everything that cannot exist on the Forever client has been removed — this build ships only what the game can fire.
 
 ## Features
@@ -9,7 +21,7 @@
 - **Reputation sounds** — rank-up triggers for faction grinds.
 - **Honor rank sounds** — PvP rank progression triggers on the classic honor system.
 - **Combat triggers** — Bloodlust/Heroism and proc-style combat cues through the RGXCombat integration.
-- **Collections tab** � collectible milestone triggers (mounts, pets, toys, transmog) are reserved for the Forever client's Collections system.
+- **Collections tab** � collectible milestone triggers (mounts, pets, toys, transmog) are reserved for the Forever client's Collections system.
 - **Minimap button** — left-click opens the options panel; drag to reposition; Ctrl+Right-click hides it (`/blu icon on` restores).
 - **Full options panel** — General, Combat, Honor, Level Up, Loot, Quest, Reputation, Profiles, and Sounds tabs with profile support.
 - **Custom sounds** — add your own .ogg files, or choose from the bundled BLU defaults and shared-media packs.
