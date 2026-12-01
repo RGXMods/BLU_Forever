@@ -1,3 +1,9 @@
+# v1.1.18 - 2026-11-30
+
+- Refresh external sound packs alongside custom sounds. Missing custom files no longer leave invalid entries in the saved profile.
+- The custom sound dialog, list, and Sound Channel menu follow the active theme. Long paths fit in their rows and remain visible on hover.
+- With RGX-Framework 2.22.0, square cards and headers use one-physical-pixel borders, and Channel Volume uses the full row width with Reset next to the value.
+
 # v1.1.17 - 2026-11-22
 
 - Fresh installs now include `sounds\user` for custom audio. The release workflow uses the corrected framework packager.
